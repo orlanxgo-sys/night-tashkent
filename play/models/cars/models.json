@@ -1,0 +1,135 @@
+{
+  "matiz": {
+    "file": "daewoo-matiz.glb",
+    "paint": "^material_1$",
+    "steer": "Object_166\\b",
+    "ry": 0
+  },
+  "spark": {
+    "file": "chevrolet_spark_2013.glb",
+    "ry": 180
+  },
+  "sparkeuv": {
+    "file": "2026_chevrolet_spark_euv.glb",
+    "ry": 0
+  },
+  "nexia2": {
+    "file": "chevrolet_daewoo_nexia_2__2016_concept.glb",
+    "ry": 180,
+    "wb": 2.52
+  },
+  "gentra": {
+    "file": "daewoo__gentra.glb",
+    "ry": 0
+  },
+  "onix": {
+    "file": "chevrolet_onix.glb",
+    "ry": 180
+  },
+  "tracker": {
+    "file": "2022_chevrolet_tracker_rs_335t.glb",
+    "ry": 0
+  },
+  "malibu": {
+    "file": "chevrolet_malibu_xl_2023.glb",
+    "ry": 0,
+    "noflip": true
+  },
+  "captiva": {
+    "file": "2024_chevrolet_captiva_premier_xl.glb",
+    "ry": 0
+  },
+  "equinox": {
+    "file": "chevrolet_equinox_rs_2022.glb",
+    "ry": 0
+  },
+  "traverse": {
+    "file": "2025_chevrolet_traverse_lt.glb",
+    "ry": 0
+  },
+  "corvette": {
+    "file": "2019_chevrolet_corvette_c8_stingray.glb",
+    "ry": 180
+  },
+  "chazor": {
+    "file": "2025_byd_seal_5_dm-i_chazor_king_destroyer_05.glb",
+    "ry": 0
+  },
+  "song": {
+    "file": "2022_byd_song_plus_ev.glb",
+    "ry": 0
+  },
+  "champion": {
+    "file": "2024_byd_seal_u_dm-i.glb",
+    "ry": 0
+  },
+  "han": {
+    "file": "2023_byd_han_dm-p.glb",
+    "ry": 0
+  },
+  "jetour": {
+    "file": "2022_chery_jetour_x70_plus.glb",
+    "ry": 0
+  },
+  "camry": {
+    "file": "2022_toyota_camry_xv70_hybrid.glb",
+    "steer": "In_Leather",
+    "ry": 0
+  },
+  "lc300": {
+    "file": "2024_toyota_land_cruiser_lc300_vxr_409_tt.glb",
+    "steer": "polySurface466",
+    "ry": 0
+  },
+  "passat": {
+    "file": "2019_volkswagen_passat_2.0_tsi.glb",
+    "paint": "^VWMI_\\d+_\\d+$",
+    "ry": 0
+  },
+  "tiguan": {
+    "file": "2024_volkswagen_tiguan_l_pro_380tsi_4wd_r-line.glb",
+    "ry": 0
+  },
+  "integra": {
+    "file": "2022_honda_integra_1.5t.glb",
+    "paint": "^IntegraMI_\\d+_\\d+$",
+    "ry": 0
+  },
+  "rangerover": {
+    "file": "2006_land_rover_range_rover_supercharged.glb",
+    "ry": 180
+  },
+  "m5e60": {
+    "file": "2009_bmw_m5_e60.glb",
+    "ry": 0
+  },
+  "m5f10": {
+    "file": "2012_bmw_m5_f10.glb",
+    "ry": 0
+  },
+  "m5cs": {
+    "file": "bmw_m5_cs.glb",
+    "ry": 0
+  },
+  "m4": {
+    "file": "2025_bmw_m4_competition.glb",
+    "ry": 0
+  },
+  "x5": {
+    "file": "2024_bmw_x5_xdrive40i.glb",
+    "ry": 0
+  },
+  "c63": {
+    "file": "2019_mercedes-benz_c63_s_amg_coupe.glb",
+    "ry": 0
+  },
+  "p911": {
+    "file": "2021_porsche_911_turbo_s_992.glb",
+    "paint": "911TurboS992_2021RegionA1$",
+    "ry": 0
+  },
+  "panamera": {
+    "file": "2019_porsche_panamera_turbo.glb",
+    "ry": 180
+  }
+}

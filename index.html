@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Night Tashkent — rasmiy sayt</title>
+<meta name="description" content="Night Tashkent — tungi Toshkent bo'ylab erkin haydash, taksi, shashki va online o'yin. Android ilovasini yuklab oling yoki brauzerda o'ynang.">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="site/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#000;--gold:#fff;--gold2:#fff;--gold3:#bbb;--ink:#fff;--mut:#8a8a8a;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+.serif{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:900}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---- sarlavha ---- */
+header{position:fixed;inset:0 0 auto;z-index:10;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.solid{background:rgba(0,0,0,.86);backdrop-filter:blur(12px);border-color:var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;letter-spacing:.02em;font-size:16px;color:#fff}
+.brand svg{width:34px;height:34px}
+nav{display:flex;gap:26px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+nav a{text-decoration:none;transition:color .2s}nav a:hover{color:var(--gold2)}
+
+/* ---- bosh qism: oltin xarita, Humo, tungi siluet ---- */
+.hero{position:relative;min-height:max(100svh,700px);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,#161616 0%,#060606 55%,#000 100%)}
+#map{position:absolute;inset:0;width:100%;height:100%;opacity:.42;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 25%,transparent 80%)}
+.flag{position:absolute;left:6%;top:15%;width:min(170px,22vw);opacity:.35}
+.hero .in{position:relative;z-index:2;padding:84px 20px calc(min(30vh,270px) + 10px);display:flex;flex-direction:column;align-items:center}
+.humo{width:clamp(120px,14vw,170px);height:auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.18));animation:rise 1.6s ease-out both}
+.coord{margin-top:14px;font-size:11px;font-weight:600;letter-spacing:.42em;color:var(--mut);text-transform:uppercase}
+h1{margin:10px 0 4px;font-size:clamp(42px,7vw,104px);line-height:.92;font-weight:900;letter-spacing:-.01em;
+  color:#fff;
+  filter:drop-shadow(0 2px 24px rgba(255,255,255,.12));animation:rise 1.6s .15s ease-out both}
+.orn{display:flex;align-items:center;gap:12px;margin:12px 0 18px;color:var(--gold)}
+.orn i{width:min(120px,18vw);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.orn i:last-child{transform:scaleX(-1)}
+.orn svg{width:16px;height:16px}
+.lead{max-width:620px;font-size:clamp(14px,1.4vw,16.5px);line-height:1.65;color:#bdbdbd;margin:0 0 24px;animation:rise 1.6s .3s ease-out both}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;animation:rise 1.6s .45s ease-out both}
+.btn{display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 26px;border-radius:4px;font-weight:700;font-size:14px;letter-spacing:.06em;text-decoration:none;transition:transform .15s,box-shadow .2s;text-align:left}
+.btn:active{transform:scale(.97)}
+.btn.p{background:#fff;color:#000;box-shadow:0 8px 30px rgba(255,255,255,.12)}
+.btn.p:hover{box-shadow:0 10px 40px rgba(255,255,255,.25)}
+.btn.s{border:1px solid rgba(255,255,255,.55);color:#fff;background:rgba(0,0,0,.5)}
+.btn.s:hover{background:rgba(255,255,255,.1)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn .t{line-height:1.2}.btn small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.04em;opacity:.7;margin-top:2px}
+.btn.off{opacity:.5;pointer-events:none}
+.note{margin-top:16px;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.sky{position:absolute;left:0;right:0;bottom:0;z-index:1;width:100%;height:min(30vh,270px);display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:2;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold2) 50%,var(--gold) 80%,transparent);opacity:.35}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.15}}
+.blink{animation:blink 1.4s infinite}
+@media (prefers-reduced-motion:reduce){.humo,h1,.lead,.cta{animation:none}.blink{animation:none}}
+
+/* ---- bo'limlar: girih naqshli fon ---- */
+section{position:relative;padding:84px 0;border-top:1px solid var(--line);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1'%3E%3Cpath d='M36 14l6.4 15.6L58 36l-15.6 6.4L36 58l-6.4-15.6L14 36l15.6-6.4z'/%3E%3Crect x='20.5' y='20.5' width='31' height='31' transform='rotate(45 36 36)'/%3E%3Cpath d='M0 0l14 14M72 0L58 14M0 72l14-14M72 72L58 58'/%3E%3C/g%3E%3C/svg%3E") repeat,var(--bg)}
+section:nth-of-type(even){background-color:#070707}
+.sh{text-align:center;margin-bottom:38px}
+.sh small{display:block;font-size:11px;letter-spacing:.4em;color:var(--mut);text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(26px,3.6vw,42px);margin:0;font-weight:900;letter-spacing:-.005em;text-transform:uppercase;color:#fff}
+.sh .orn{justify-content:center;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{position:relative;border:1px solid var(--line);border-radius:4px;padding:24px 22px;background:linear-gradient(180deg,#121212,#070707)}
+.card::before{content:'';position:absolute;inset:5px;border:1px solid rgba(255,255,255,.07);pointer-events:none}
+.card b{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.04em;margin-bottom:8px;color:var(--gold2)}
+.card b::before{content:'';width:12px;height:12px;flex:none;background:var(--gold);clip-path:polygon(50% 0,63% 30%,100% 50%,63% 70%,50% 100%,37% 70%,0 50%,37% 30%)}
+.card p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.65}
+.cars{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.cars span{border:1px solid var(--line);border-radius:2px;padding:8px 14px;font-size:12.5px;font-weight:600;color:#e6e6e6;background:rgba(18,18,18,.7)}
+.cars span em{font-style:normal;color:var(--mut);margin-right:6px}
+ol.steps{margin:0;padding-left:20px;color:#c4c4c4;line-height:1.85;font-size:14px}
+ol.steps b{color:var(--gold2)}
+.req{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:12px;text-align:center;border-top:1px solid var(--line);background:#000}
+footer svg{width:42px;height:42px;display:block;margin:0 auto 10px;opacity:.85}
+@media (min-width:761px){.br{display:none}}
+@media (max-width:760px){nav{display:none}.req{grid-template-columns:1fr}.flag{display:none}.hero .in{padding-bottom:calc(min(24vh,200px) + 10px)}.sky{height:min(24vh,200px)}.btn{height:54px;padding:0 20px}}
+</style>
+</head>
+<body>
+<header id="hd"><div class="wrap">
+  <a class="brand serif" href="./"><svg viewBox="0 0 200 200" class="humoMini" aria-hidden="true"></svg>NIGHT TASHKENT</a>
+  <nav><a href="#ozi">O'yin haqida</a><a href="#mashinalar">Mashinalar</a><a href="#ornatish">O'rnatish</a><a href="play/">O'ynash</a></nav>
+</div></header>
+
+<div class="hero">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <!-- yarim oy va 12 yulduz -->
+  <svg class="flag" viewBox="0 0 170 110" aria-hidden="true">
+    <defs><mask id="cm"><rect width="170" height="110" fill="#fff"/><circle cx="46" cy="50" r="30" fill="#000"/></mask></defs>
+    <circle cx="34" cy="52" r="32" fill="#fff" mask="url(#cm)"/>
+    <g fill="#fff" id="stars"></g>
+  </svg>
+  <div class="in">
+    <svg class="humo" viewBox="0 0 200 200" role="img" aria-label="Humo qushi"></svg>
+    <div class="coord">Toshkent · 41.31° N · 69.28° E</div>
+    <h1 class="serif">NIGHT<br class="br"> TASHKENT</h1>
+    <div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="M8 0l2.2 5.8L16 8l-5.8 2.2L8 16l-2.2-5.8L0 8l5.8-2.2z" fill="currentColor"/></svg><i></i></div>
+    <p class="lead">Tungi poytaxt bo'ylab erkin haydang: taksi buyurtmalari, traffic shashki, Chimyon tog' yo'llari va do'stlar bilan online serverlar. Mashina planshetida YouTube — sevimli qo'shig'ingiz bilan.</p>
+    <div class="cta">
+      <a class="btn p off" id="dl" href="https://github.com/orlanxgo-sys/night-tashkent/releases/latest/download/NightTashkent.apk">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5"/></svg>
+        <span class="t">ANDROID UCHUN YUKLASH<small id="dlInfo">APK tayyorlanmoqda…</small></span>
+      </a>
+      <a class="btn s" href="play/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="t">BRAUZERDA O'YNASH<small>Kompyuter yoki telefon</small></span></a>
+    </div>
+    <p class="note">Bepul · Android 7.0+ · o'rnatishda «Noma'lum manbalar»ga ruxsat bering</p>
+  </div>
+  <svg class="sky" id="sky" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="ground"></div>
+</div>
+
+<section id="ozi"><div class="wrap">
+  <div class="sh"><small>Poytaxt tunlari</small><h2 class="serif">O'yinda nimalar bor</h2><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="M8 0l2.2 5.8L16 8l-5.8 2.2L8 16l-2.2-5.8L0 8l5.8-2.2z" fill="currentColor"/></svg><i></i></div></div>
+  <div class="grid">
+    <div class="card"><b>Erkin sayr</b><p>Markaz, Chilonzor, Yunusobod, TV minorasi, Besh Qozon va Chimyon yo'li — tunda chiroqlar ostida.</p></div>
+    <div class="card"><b>Taksi</b><p>Yo'lovchilarni olib, manzilga yetkazing va pul ishlang. Har buyurtma — yangi yo'nalish.</p></div>
+    <div class="card"><b>Traffic shashki</b><p>Cheksiz yo'lda mashinalar orasidan o'tib, rekord qo'ying.</p></div>
+    <div class="card"><b>Online serverlar</b><p>Yunusobod, Chilonzor, Sergeli serverlarida do'stlar bilan birga haydang va chatlashing.</p></div>
+    <div class="card"><b>Planshetda YouTube</b><p>Mashina ichidagi planshetda qo'shiq yoki klip qo'ying — kichraytirsangiz ham o'ynab turaveradi.</p></div>
+    <div class="card"><b>Telefonga moslangan</b><p>Telefon kuchiga qarab grafika avtomatik tanlanadi, sozlamalarda o'zingiz ham o'zgartirasiz. Analog gaz va tormoz.</p></div>
+  </div>
+</div></section>
+
+<section id="mashinalar"><div class="wrap">
+  <div class="sh"><small>Garaj</small><h2 class="serif">Mashinalar</h2><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="M8 0l2.2 5.8L16 8l-5.8 2.2L8 16l-2.2-5.8L0 8l5.8-2.2z" fill="currentColor"/></svg><i></i></div></div>
+  <div class="cars" id="cars"></div>
+</div></section>
+
+<section id="ornatish"><div class="wrap">
+  <div class="sh"><small>Boshlash</small><h2 class="serif">Telefonga o'rnatish</h2><div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 16 16"><path d="M8 0l2.2 5.8L16 8l-5.8 2.2L8 16l-2.2-5.8L0 8l5.8-2.2z" fill="currentColor"/></svg><i></i></div></div>
+  <div class="req">
+    <div class="card"><b>Android</b><ol class="steps"><li>Yuqoridagi «Android uchun yuklash» tugmasini bosing.</li><li>Yuklangan <b>NightTashkent.apk</b> faylini oching.</li><li>So'ralsa, «Noma'lum ilovalarni o'rnatish»ga ruxsat bering.</li><li>O'rnating va o'ynang. Online uchun telefon server bilan bir tarmoqda bo'lsin.</li></ol></div>
+    <div class="card"><b>iPhone va kompyuter</b><ol class="steps"><li>«Brauzerda o'ynash»ni bosing (Safari yoki Chrome).</li><li>iPhone'da «Ulashish → Bosh ekranga qo'shish» — ilova kabi ochiladi.</li><li>Klaviatura: W/A/S/D, C — kamera, Y — YouTube, M — xarita.</li></ol></div>
+  </div>
+</div></section>
+
+<footer><svg viewBox="0 0 200 200" class="humoMini" aria-hidden="true"></svg>© Night Tashkent · O'zbekistonda yaratilgan o'yin</footer>
+
+<script>window.NT_SITE = { apkMb: 138 };</script>
+<script>
+const NS = 'http://www.w3.org/2000/svg', GOLD = '#cfcfcf', GOLD2 = '#ffffff', DARK = '#000';
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Humo qushi (o'zimiz chizgan, uslublashtirilgan) ----------
+function drawHumo(svg, detail = true) {
+  const g = el('g', {}, svg);
+  // qanotlar halqa bo'ylab ko'tarilgan: patlar halqa markazidan tashqariga qaragan qatorlar; uchlari ingichka yoy bo'lib davom etadi
+  const C = [100, 104], P = (a, r) => [C[0] + Math.cos(a * Math.PI / 180) * r, C[1] - Math.sin(a * Math.PI / 180) * r];
+  for (const s of [-1, 1]) {
+    const m = a => s < 0 ? a : 180 - a; // o'ng qanot — ko'zgu
+    const [x0, y0] = P(m(149), 80), [x1, y1] = P(m(106), 80);
+    el('path', { d: `M${x0} ${y0} A80 80 0 0 ${s < 0 ? 1 : 0} ${x1} ${y1}`, fill: 'none', stroke: GOLD2, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, g);
+    const rows = detail ? [[45, 4.6, 2.3, 168, 232], [55, 5.6, 2.5, 160, 238], [65, 6.6, 2.7, 154, 242], [78, 12, 2.6, 149, 245]] : [[52, 8, 3.6, 158, 238], [76, 14, 3.4, 149, 245]];
+    rows.forEach(([r, rx, ry, a0, a1], j) => {
+      const n = Math.round(((a1 - a0) * Math.PI / 180) * r / (ry * 2.25));
+      for (let k = 0; k <= n; k++) {
+        const a = m(a0 + (a1 - a0) * k / n), [x, y] = P(a, r);
+        el('ellipse', { cx: x.toFixed(2), cy: y.toFixed(2), rx, ry, transform: `rotate(${(-a).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`, fill: j === rows.length - 1 ? GOLD : GOLD2, stroke: DARK, 'stroke-width': .8 }, g);
+      }
+    });
+  }
+  // tana: to'q rangli, oltin dog'lar bilan
+  el('path', { d: 'M100 66 C108 70 112 92 114 118 C116 142 110 166 100 180 C90 166 84 142 86 118 C88 92 92 70 100 66Z', fill: DARK, stroke: GOLD2, 'stroke-width': 2 }, g);
+  if (detail) for (let r = 0; r < 9; r++) { const y = 96 + r * 9, w = Math.sin((r + 2) / 12 * Math.PI) * 11; for (let c = -2; c <= 2; c++) { const x = 100 + c * w / 2.2; if (Math.abs(c) * w / 2.2 > w) continue; el('ellipse', { cx: x, cy: y, rx: 1.5, ry: 3.2, fill: GOLD2 }, g); } }
+  // bo'yin halqalari, bosh, toj, tumshuq
+  for (let i = 0; i < 3; i++) el('path', { d: `M${94 + i} ${76 + i * 6} Q100 ${79 + i * 6} ${106 - i} ${76 + i * 6}`, fill: 'none', stroke: GOLD2, 'stroke-width': 2.2 }, g);
+  el('circle', { cx: 101, cy: 60, r: 7, fill: GOLD2 }, g);
+  el('circle', { cx: 103, cy: 59, r: 1.3, fill: DARK }, g);
+  el('path', { d: 'M107 58 L114 61 L107 62Z', fill: GOLD }, g);
+  el('path', { d: 'M97 55 C92 46 86 46 82 48 M99 54 C96 44 92 41 86 41 M101 53 C101 44 98 39 93 36', fill: 'none', stroke: GOLD2, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+  el('path', { d: 'M95 180 l-4 7 M105 180 l4 7', stroke: GOLD2, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+}
+drawHumo(document.querySelector('.humo'));
+document.querySelectorAll('.humoMini').forEach(s => drawHumo(s, false));
+
+// 12 yulduz
+{ const g = document.getElementById('stars'); for (let i = 0; i < 12; i++) { const row = i < 3 ? 0 : i < 7 ? 1 : 2, col = i < 3 ? i + 2 : i < 7 ? i - 2 : i - 7, x = 80 + col * 17, y = 26 + row * 22;
+  const p = []; for (let k = 0; k < 10; k++) { const r = k % 2 ? 2.4 : 6, a = -Math.PI / 2 + k * Math.PI / 5; p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); } el('polygon', { points: p.join(' ') }, g); } }
+
+// ---------- Toshkent tungi silueti ----------
+(function skyline() {
+  const svg = document.getElementById('sky');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // ufqdagi shahar yorug'i — qora siluet shu fonda ajralib turadi
+  const defs = el('defs', {}, svg), lg = el('linearGradient', { id: 'glow', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0 }, lg); el('stop', { offset: .55, 'stop-color': '#fff', 'stop-opacity': .07 }, lg); el('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': .16 }, lg);
+  el('rect', { x: -200, y: 0, width: 2000, height: 260, fill: 'url(#glow)' }, svg);
+  const back = el('g', { fill: '#0c0c0c' }, svg), mid = el('g', { fill: '#050505' }, svg), front = el('g', { fill: '#000' }, svg), lights = el('g', { fill: GOLD2 }, svg);
+  const windows = (x, y, w, h, dens = .35, step = 7) => { for (let yy = y + 8; yy < h + y - 6; yy += step) for (let xx = x + 5; xx < x + w - 5; xx += step) if (rnd() < dens) el('rect', { x: xx, y: yy, width: 2.4, height: 3.2, opacity: (.35 + rnd() * .6).toFixed(2) }, lights); };
+  // orqa qator: uzoqdagi binolar va kranlar
+  for (let x = 0; x < 1600;) { const w = 30 + rnd() * 60, h = 50 + rnd() * 120; el('rect', { x, y: 260 - h, width: w, height: h }, back); x += w + rnd() * 6; }
+  for (const cx of [210, 1500]) { el('path', { d: `M${cx} 260V70h4V260Z M${cx - 70} 74h150v4h-150Z M${cx - 70} 74l70-14 80 14`, fill: 'none', stroke: '#1c1c1c', 'stroke-width': 3 }, back); }
+  // o'rta qator
+  for (let x = 0; x < 1600;) { const w = 40 + rnd() * 70, h = 40 + rnd() * 80; el('rect', { x, y: 260 - h, width: w, height: h }, mid); if (rnd() < .6) windows(x, 260 - h, w, h, .18, 8); x += w + 10 + rnd() * 30; }
+  const R = (x, y, w, h, win = 0) => { el('rect', { x, y, width: w, height: 260 - y }, front); if (win) windows(x, y, w, 260 - y - 20, win); };
+  // Amir Temur haykali (otliq)
+  el('rect', { x: 92, y: 214, width: 60, height: 46 }, front); el('rect', { x: 86, y: 208, width: 72, height: 8 }, front);
+  el('path', { d: 'M100 208 C102 196 112 188 128 188 L140 186 C146 178 150 170 156 166 L160 170 L154 180 C152 188 150 196 146 200 L146 208 L141 208 L140 198 C132 200 122 200 112 198 L108 208 L103 208 L104 198Z M122 188 L120 170 C120 164 124 160 128 160 C132 160 134 164 132 170 L130 188Z M126 158 a5 5 0 1 0 .1 0 M131 168 L146 150 L148 152 L134 172Z' }, front);
+  // "O'zbekiston" mehmonxonasi
+  el('path', { d: 'M232 260 V92 Q290 82 348 92 V260Z' }, front); windows(238, 100, 104, 150, .45, 7);
+  el('rect', { x: 222, y: 210, width: 136, height: 50 }, front);
+  // Chorsu gumbazi
+  el('rect', { x: 384, y: 196, width: 92, height: 64 }, front); el('path', { d: 'M388 198 A42 42 0 0 1 472 198Z' }, front); el('rect', { x: 428, y: 148, width: 4, height: 12 }, front);
+  // Tashkent City minoralari
+  R(520, 64, 40, 0, .4); el('path', { d: 'M520 64 L540 40 L560 64Z' }, front);
+  el('path', { d: 'M574 260 V44 L622 24 V260Z' }, front); windows(578, 50, 40, 190, .38);
+  R(634, 104, 38, 0, .35);
+  // TV minorasi (uch oyoqli)
+  el('path', { d: 'M752 260 L796 150 L800 150 L760 260Z M848 260 L804 150 L800 150 L840 260Z M797 260 L797 150 L803 150 L803 260Z' }, front);
+  el('rect', { x: 796, y: 34, width: 8, height: 120 }, front);
+  el('ellipse', { cx: 800, cy: 148, rx: 16, ry: 9 }, front); el('rect', { x: 785, y: 136, width: 30, height: 12, rx: 4 }, front);
+  el('ellipse', { cx: 800, cy: 88, rx: 12, ry: 7 }, front); el('rect', { x: 790, y: 78, width: 20, height: 10, rx: 3 }, front);
+  el('rect', { x: 798.8, y: 0, width: 2.4, height: 36 }, front);
+  for (const [y, w] of [[140, 26], [83, 18]]) for (let i = 0; i < w; i += 3) el('rect', { x: 800 - w / 2 + i, y, width: 1.6, height: 2.2, opacity: .85 }, lights);
+  el('circle', { cx: 800, cy: 2, r: 3, fill: '#ff4a3a', class: 'blink' }, svg);
+  el('circle', { cx: 800, cy: 82, r: 2, fill: '#ff4a3a', class: 'blink', style: 'animation-delay:.7s' }, svg);
+  // "Ezgulik" ravog'i, tepasida laylaklar
+  el('rect', { x: 930, y: 182, width: 200, height: 10 }, front); el('rect', { x: 926, y: 176, width: 208, height: 7 }, front);
+  for (let i = 0; i < 9; i++) el('rect', { x: 936 + i * 23, y: 190, width: 6, height: 70 }, front);
+  for (const [x, f] of [[1000, 1], [1030, -1], [1060, 1], [1090, -1]]) el('path', { d: `M${x} 176 l0 -10 q${f * 3} -10 ${f * 9} -12 l${f * 4} -4 l${-f * 2} 6 q${-f * 3} 4 ${-f * 7} 10 l0 10Z` }, front);
+  // Minor masjidi
+  el('rect', { x: 1196, y: 204, width: 96, height: 56 }, front); el('path', { d: 'M1208 206 A36 36 0 0 1 1280 206Z' }, front); el('rect', { x: 1242, y: 160, width: 4, height: 12 }, front);
+  for (const x of [1180, 1302]) { el('rect', { x, y: 112, width: 10, height: 148 }, front); el('rect', { x: x - 3, y: 132, width: 16, height: 5 }, front); el('path', { d: `M${x - 1} 112 Q${x + 5} 98 ${x + 11} 112Z` }, front); el('rect', { x: x + 4, y: 92, width: 2, height: 10 }, front); }
+  // zamonaviy minoralar
+  el('path', { d: 'M1350 260 V40 L1376 14 L1402 40 V260Z' }, front); windows(1354, 44, 44, 200, .42);
+  R(1414, 108, 66, 0, .3); R(1490, 150, 40, 0, .3); R(1540, 124, 60, 0, .3);
+  R(0, 150, 60, 0, .25); R(166, 176, 44, 0, .2);
+  // daraxtlar qatori
+  for (let x = -10; x < 1620; x += 13 + rnd() * 10) el('circle', { cx: x, cy: 252 - rnd() * 6, r: 8 + rnd() * 8 }, front);
+  el('rect', { x: 0, y: 250, width: 1600, height: 10 }, front);
+  // fonarlar
+  for (let x = 40; x < 1600; x += 110) { el('rect', { x, y: 222, width: 1.6, height: 30 }, front); el('circle', { cx: x + .8, cy: 222, r: 1.8, fill: GOLD2, opacity: .85 }, svg); el('circle', { cx: x + .8, cy: 222, r: 8, fill: GOLD2, opacity: .07 }, svg); }
+})();
+
+// ---------- oltin rangli shahar xaritasi (ring yo'llar, radial ko'chalar, daryo) + yuruvchi chiroqlar ----------
+(function map() {
+  const cv = document.getElementById('map'), ctx = cv.getContext('2d');
+  let W, H, base, roads = [], cars = [], last = 0;
+  function build() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const o = off.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cx = W * .5, cy = H * .52, S = Math.max(W, H);
+    roads = [];
+    const line = (pts, w, a, keep) => { o.beginPath(); pts.forEach(([x, y], i) => i ? o.lineTo(x, y) : o.moveTo(x, y)); o.lineWidth = w; o.strokeStyle = `rgba(255,255,255,${a})`; o.stroke(); if (keep) roads.push(pts); };
+    // mayda ko'chalar: har sektorda o'z yo'nalishidagi to'r
+    o.lineCap = 'round';
+    for (let i = 0; i < Math.round(W * H / 220); i++) {
+      const ang = rnd() * Math.PI * 2, rr = Math.pow(rnd(), .7) * S * .7, x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr * .8;
+      const sector = Math.floor((ang / (Math.PI * 2)) * 9), gA = sector * .37 + (rr > S * .3 ? .5 : 0), len = 8 + rnd() * 26, a = rnd() < .5 ? gA : gA + Math.PI / 2;
+      line([[x, y], [x + Math.cos(a) * len, y + Math.sin(a) * len]], .7, .14 + rnd() * .16);
+    }
+    // halqa yo'llar
+    for (const [r, w, al] of [[.08, 1.4, .5], [.17, 2, .55], [.3, 2.4, .45]]) {
+      const pts = []; for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2, n = 1 + .06 * Math.sin(a * 3 + r * 40) + .04 * Math.cos(a * 5); pts.push([cx + Math.cos(a) * r * S * n, cy + Math.sin(a) * r * S * n * .78]); }
+      line(pts, w, al, true);
+    }
+    // radial prospektlar
+    for (let k = 0; k < 16; k++) {
+      const a0 = k / 16 * Math.PI * 2 + rnd() * .15, bend = (rnd() - .5) * .5, pts = [];
+      for (let t = .02; t <= 1; t += .05) { const a = a0 + bend * t * t; pts.push([cx + Math.cos(a) * t * S * .75, cy + Math.sin(a) * t * S * .6]); }
+      line(pts, k % 3 ? 1 : 1.8, k % 3 ? .3 : .5, true);
+    }
+    // markaziy kvadrat (Amir Temur xiyoboni)
+    o.beginPath(); o.arc(cx, cy, 9, 0, Math.PI * 2); o.strokeStyle = 'rgba(244,220,159,.8)'; o.lineWidth = 1.6; o.stroke();
+    // daryo va kanal (diagonal)
+    for (const [dx, w, al] of [[0, 3.2, .45], [S * .05, 1.4, .3]]) { const pts = []; for (let t = -.1; t <= 1.1; t += .02) pts.push([W * t + dx, H * (1.05 - t * .9) + Math.sin(t * 14) * 10]); line(pts, w, al); }
+    // temir yo'l
+    o.setLineDash([6, 5]); line([[W * .62, H * 1.1], [W * .78, H * .55], [W * 1.1, H * .3]], 1.2, .3); o.setLineDash([]);
+    base = off;
+    cars = Array.from({ length: Math.min(60, Math.round(W / 22)) }, () => ({ r: roads[(Math.random() * roads.length) | 0], t: Math.random(), v: (.02 + Math.random() * .04) * (Math.random() < .5 ? 1 : -1) }));
+    draw(0);
+  }
+  function at(pts, t) { t = ((t % 1) + 1) % 1; const f = t * (pts.length - 1), i = Math.floor(f), u = f - i, a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+  function draw(dt) {
+    ctx.clearRect(0, 0, W, H); ctx.drawImage(base, 0, 0, W, H);
+    for (const c of cars) { c.t += c.v * dt; const [x, y] = at(c.r, c.t); const g = ctx.createRadialGradient(x, y, 0, x, y, 6); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 6, y - 6, 12, 12); }
+  }
+  function loop(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!document.hidden && cv.getBoundingClientRect().bottom > 0) draw(dt); requestAnimationFrame(loop); }
+  build(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+  if (!reduce) requestAnimationFrame(loop);
+})();
+
+// sarlavha fonini aylantirganda qo'yish
+const hd = document.getElementById('hd'); addEventListener('scroll', () => hd.classList.toggle('solid', scrollY > 40), { passive: true });
+
+// APK bormi va hajmi (GitHub Pages'da hajm yig'ish paytida yoziladi: window.NT_SITE)
+const dlOn = mb => { document.getElementById('dl').classList.remove('off'); document.getElementById('dlInfo').textContent = mb ? `APK · ${(+mb).toFixed(0)} MB` : 'APK'; };
+if (window.NT_SITE) dlOn(NT_SITE.apkMb);
+else fetch('/download/NightTashkent.apk', { method: 'HEAD', cache: 'no-store' }).then(r => { if (r.ok) dlOn(+r.headers.get('Content-Length') / 1048576); }).catch(() => {});
+// mashinalar ro'yxati — o'yin kodidan (src/cars.js) olinadi, shuning uchun doim bir xil
+fetch(window.NT_SITE ? 'play/src/cars.js' : '/src/cars.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
+  const list = [...t.matchAll(/C\('[\w-]+', '([^']+)', '([^']+)'/g)];
+  if (!list.length) throw 0;
+  const e = s => s.replace(/[<>&]/g, '');
+  document.getElementById('cars').innerHTML = list.map(m => `<span><em>${e(m[1])}</em>${e(m[2])}</span>`).join('');
+}).catch(() => { document.getElementById('mashinalar').remove(); });
+</script>
+</body>
+</html>

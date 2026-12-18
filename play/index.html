@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Night Tashkent</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--mute:#8d8d8d;--line:rgba(255,255,255,.14);--bad:#ff3b30;--good:#fff;--gold:#fff;--tile:#fff;--panel:rgba(0,0,0,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:500 15px/1.45 Montserrat,"Helvetica Neue",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hide{display:none!important}
+.h{font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.txt{text-shadow:0 1px 12px rgba(0,0,0,.9)}
+
+/* yuklanish */
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000}
+#load .h{font-size:clamp(34px,7vw,72px);line-height:1}
+#load .bar{width:min(300px,64vw);height:2px;background:rgba(255,255,255,.12);margin:28px auto 12px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+#load p{color:var(--mute);text-align:center;margin:0;font-size:13px}
+
+/* menyu */
+#menu{position:fixed;inset:0;z-index:20;display:flex;background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.9) 30%,rgba(0,0,0,.2) 62%,rgba(0,0,0,0) 80%)}
+#menu .col{width:min(460px,100%);padding:clamp(22px,6vh,64px) clamp(20px,4vw,52px);display:flex;flex-direction:column;overflow:auto}
+.logo{font-size:clamp(38px,5.2vw,66px);line-height:.92;margin:0 0 10px}
+.tag{color:var(--mute);margin:0 0 26px;font-size:14px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.money{font-weight:800;font-size:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--mute)}
+.dot{width:6px;height:6px;border-radius:50%;background:#555}.on .dot{background:#fff}
+input[type=text]{width:100%;min-height:46px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:#fff;font:600 15px Montserrat,Arial,sans-serif;margin:14px 0 10px}
+input[type=text]::placeholder{color:#5c5c5c}
+.mi{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:15px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.01em;transition:padding .15s,color .15s}
+.mi small{font-weight:600;font-size:12px;color:var(--mute);text-transform:none;letter-spacing:0}
+.mi:hover{padding-left:10px}
+.mi.main{font-size:22px}
+.foot{margin-top:auto;color:#666;font-size:12px;padding-top:22px;line-height:1.9}
+kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid #444;border-radius:3px;font:700 11px Montserrat,monospace;text-align:center;color:#bbb}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+#hud .tl{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+#hud .tl .money{font-size:22px}
+#street{font-weight:700;font-size:13px;color:#d0d0d0}#dist{color:var(--mute);font-size:12px}
+#mission{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);padding:9px 16px;max-width:min(560px,70vw);text-align:center;font-weight:700;font-size:14px}
+#mission .k{font-weight:900}
+#mapWrap{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:170px;text-align:center}
+#mini{width:170px;height:170px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:#000}
+#onl{margin-top:6px}
+#speedo{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));text-align:right;min-width:150px}
+#spd{font-weight:900;font-size:64px;line-height:.9;letter-spacing:-.03em}
+#speedo .u{color:var(--mute);font-size:12px;font-weight:700}
+.meter{height:2px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:#fff}
+#carname{font-weight:800;margin-top:4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+#chat{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:min(380px,60vw);display:flex;flex-direction:column;gap:4px;font-size:13px}
+#chat .m{background:rgba(0,0,0,.6);padding:4px 10px;border-radius:4px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+#chat .m b{font-weight:800}
+#chatIn{pointer-events:auto;border:1px solid var(--line)!important;padding:8px 10px!important;background:rgba(0,0,0,.7)!important}
+#hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;color:var(--mute);white-space:nowrap}
+#toast{position:absolute;left:50%;top:21%;transform:translateX(-50%);text-align:center;font-weight:900;text-transform:uppercase;font-size:clamp(20px,3.2vw,32px);text-shadow:0 2px 20px rgba(0,0,0,.9);transition:opacity .3s;opacity:0;width:90vw}
+#prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
+#prompt kbd{margin-right:8px}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}
+.hero button{padding:8px 4px;font-size:11px;line-height:1.2;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);font-weight:800}
+.hero button.sel{background:#fff;color:#000}
+#rotate button{margin-top:16px;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);font-weight:700}
+#toast small{display:block;font-size:14px;font-weight:600;text-transform:none;color:#ddd;margin-top:6px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity .25s}
+#big{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(0,0,0,.85)}
+#bigMap{width:min(92vw,86vh);height:min(92vw,86vh);border:1px solid var(--line)}
+
+/* shashki */
+#sk{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center}
+#skScore{font-weight:900;font-size:46px;line-height:1;letter-spacing:-.02em}
+#skInfo{color:var(--mute);font-weight:700;font-size:12px;margin-top:4px}
+#skCombo{font-weight:900;font-size:18px;margin-top:8px;min-height:24px;text-transform:uppercase;transition:transform .12s}
+#skCombo.pop{transform:scale(1.25)}
+#count{position:fixed;inset:0;display:grid;place-items:center;z-index:16;pointer-events:none;font-weight:900;font-size:min(30vw,180px)}
+#over{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.7)}
+#over .panel{width:min(420px,92vw);padding:28px;background:#000}
+#over .h{font-size:34px;line-height:1}
+.st{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-weight:700}
+.st span{color:var(--mute);font-weight:600}
+.bb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.b{min-height:48px;border:1px solid #fff;font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:.03em}
+.b.w{background:#fff;color:#000}
+.b[disabled]{opacity:.35;pointer-events:none}
+
+/* garaj */
+#garage{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);pointer-events:none}
+#garage>*{pointer-events:auto}
+#glist{margin:14px;overflow:auto;padding:6px 16px 16px;background:rgba(0,0,0,.85)}
+#glist h3{margin:18px 0 4px;font-size:11px;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.car{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;padding:10px 0;text-align:left;border-bottom:1px solid var(--line)}
+.car:hover b{text-decoration:underline}.car.sel{padding-left:10px;border-left:2px solid #fff}
+.car b{font-weight:800}.car span{color:var(--mute);font-size:12px}.car em{font-style:normal;font-weight:700;font-size:12px;color:var(--mute);align-self:center}
+#gcard{align-self:end;justify-self:end;margin:14px;width:min(380px,calc(100% - 28px));padding:20px;background:#000}
+#gcard .h{font-size:26px;line-height:1.05;margin:2px 0 12px}
+.stat{display:grid;grid-template-columns:100px minmax(0,1fr) 60px;align-items:center;gap:8px;font-size:12px;margin:7px 0;font-weight:600}
+.stat .meter{margin:0}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.sw button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+.sw button.sel{box-shadow:0 0 0 2px #000,0 0 0 3px #fff}
+.sw input{width:30px;height:30px;border:0;padding:0;background:none;border-radius:50%}
+.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* sozlamalar */
+#settings{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.7)}
+.ovl{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(0,0,0,.78)}
+.ovl .panel{width:min(440px,92vw);max-height:92vh;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:10px;background:#000}
+.ovl .sub{color:var(--mute);font-size:13px;margin:0}
+.ovl input[type=text]{margin:4px 0}
+.ovl .b{width:100%}
+.err{color:var(--bad);font-weight:700;font-size:13px;min-height:18px}
+.srv{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 12px;margin:6px 0;border:1px solid var(--line);border-radius:6px;font-weight:800;font-size:17px;text-transform:uppercase}
+.srv small{font-weight:700;font-size:12px;color:var(--mute);text-transform:none}
+.srv:hover,.srv:focus{background:#fff;color:#000}.srv:hover small{color:#333}
+.srv[disabled]{opacity:.4}
+.row.nick{margin:12px 0 4px;font-size:14px;color:var(--mute)}.row.nick b{color:#fff}
+.lnk{font-weight:800;font-size:12px;text-transform:uppercase;text-decoration:underline;color:#fff}
+#settings .panel{width:min(420px,92vw);padding:24px;display:flex;flex-direction:column;gap:14px;background:#000}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:42px;border:1px solid var(--line);font-weight:800;font-size:13px;text-transform:uppercase}
+.seg button.sel{background:#fff;color:#000}
+input[type=range]{width:100%;accent-color:#fff;height:30px}
+label{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+
+/* sensorli boshqaruv (gorizontal ekran, Car Parking uslubida) */
+#touch{position:fixed;inset:0;z-index:12;pointer-events:none}
+#touch .c{position:absolute;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#touch .r{width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.35);font-weight:800;font-size:10px;letter-spacing:.04em}
+#touch .on{background:rgba(255,255,255,.85)!important;color:#000}
+#tWheel{left:max(18px,env(safe-area-inset-left));bottom:14px;width:min(190px,40vh);height:min(190px,40vh)}
+#tWheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+#tL,#tR{bottom:22px;width:84px;height:84px;font-size:26px}
+#tL{left:max(18px,env(safe-area-inset-left))}#tR{left:calc(max(18px,env(safe-area-inset-left)) + 98px)}
+.pedal{bottom:14px;border-radius:14px;background:linear-gradient(#2a2a2a,#0d0d0d);border:1px solid rgba(255,255,255,.3);font-weight:900;font-size:11px;letter-spacing:.08em;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 3px,transparent 3px 9px),linear-gradient(#2a2a2a,#0d0d0d)}
+#tGas{right:max(18px,env(safe-area-inset-right));width:66px;height:min(150px,34vh)}
+#tBrk{right:calc(max(18px,env(safe-area-inset-right)) + 80px);width:84px;height:min(104px,24vh)}
+#tHand{right:calc(max(18px,env(safe-area-inset-right)) + 80px);bottom:calc(min(104px,24vh) + 26px)}
+#tTop{position:absolute;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));display:flex;gap:7px;pointer-events:none}
+#tTop .r{position:static;pointer-events:auto;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#tHand.ic svg{width:30px;height:30px}
+#tDoor.in svg{transform:scaleX(-1)}
+#settings .panel{align-items:center}
+#touch .on svg{stroke:#000}
+.pedal{overflow:hidden}
+.pedal i{position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(0deg,rgba(255,255,255,.55),rgba(255,255,255,.15));transform:scaleY(0);transform-origin:bottom;pointer-events:none}
+.pedal span{position:relative;pointer-events:none}
+#touch .pedal.on{background-color:#222!important;color:#fff}
+#fps{position:absolute;left:max(16px,env(safe-area-inset-left));top:max(70px,calc(env(safe-area-inset-top) + 64px));font:800 11px Montserrat,monospace;color:#9f9;text-shadow:0 1px 4px #000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{display:block;margin-bottom:6px}
+#tJoy{left:max(24px,env(safe-area-inset-left));bottom:24px;width:150px;height:150px;border-radius:50%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.3)}
+#tJoy i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(255,255,255,.75)}
+#tAct{right:max(24px,env(safe-area-inset-right));bottom:30px;width:84px;height:84px;font-size:12px}
+#touch.foot #tWheel,#touch.foot #tL,#touch.foot #tR,#touch.foot .pedal,#touch.foot #tHand{display:none}
+#touch:not(.foot) #tJoy,#touch:not(.foot) #tAct{display:none}
+#touch.arrows #tWheel{display:none}#touch:not(.arrows) #tL,#touch:not(.arrows) #tR{display:none}
+#rotate{position:fixed;inset:0;z-index:60;background:#000;display:grid;place-items:center;text-align:center;padding:24px}
+#rotate .ph{width:56px;height:92px;border:3px solid #fff;border-radius:10px;margin:0 auto 18px;animation:rot 2s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#rotate small{display:block;color:var(--mute);margin-top:6px}
+@media (pointer:coarse) and (orientation:landscape){
+  #speedo{right:auto!important;left:50%!important;transform:translateX(-50%);bottom:auto!important;top:48px!important;text-align:center;min-width:0!important}
+  #spd{font-size:34px!important}#speedo .meter,#hpT,#carname{display:none}#speedo{top:52px!important}
+  #onl{display:none}
+  #mapWrap,#mini{width:104px!important}#mini{height:104px!important}
+  #hint{display:none}
+}
+
+@media (max-width:760px){
+  #menu{background:rgba(0,0,0,.86)}
+  #mapWrap,#mini{width:116px}#mini{height:116px}
+  #spd{font-size:44px}#speedo{min-width:110px;bottom:auto;top:150px}
+  #hud .tl .money{font-size:17px}
+  #mission{top:auto;bottom:200px;max-width:92vw;font-size:13px}
+  #skScore{font-size:34px}
+  #garage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  #glist{margin:8px;max-height:42vh}
+  #gcard{margin:8px;width:calc(100% - 16px);justify-self:stretch}
+  #hint{display:none}
+}
+/* Telefon yotiq holatda (past ekran): ixcham menyu — chapda profil, o'ngda o'yin turlari plitkalar ko'rinishida */
+@media (max-height:520px) and (orientation:landscape){
+  #menu{background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.72))}
+  #menu .col{width:100%;flex-direction:row;align-items:flex-start;gap:clamp(14px,3vw,34px);padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))}
+  .mL{flex:0 1 40%;min-width:0}.mR{flex:1 1 60%;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+  .logo{font-size:clamp(24px,4vw,32px);margin-bottom:6px}.tag{display:none}
+  .money{font-size:16px}.row.nick{margin:6px 0 2px;font-size:12px}
+  .hero{grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 0}.hero button{padding:6px 2px;font-size:9.5px;border-radius:8px}
+  .mR .mi{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:9px 12px;min-height:54px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.05);font-size:14px}
+  .mR .mi:hover{padding-left:12px}
+  .mR .mi small{font-size:10.5px}
+  .mR .mi.main{grid-column:1/-1;min-height:60px;font-size:18px;background:#fff;color:#000;border-color:#fff}.mR .mi.main small{color:#444}
+  #menu .foot{display:none}
+  /* garaj: tor ro'yxat, kichik karta — mashina o'rtada ko'rinib tursin */
+  #garage{grid-template-columns:minmax(0,210px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #glist{margin:max(8px,env(safe-area-inset-top)) 0 8px max(8px,env(safe-area-inset-left));padding:0 10px 10px;border-radius:10px;max-height:none}
+  #gcard{justify-self:end!important;align-self:end}
+  #glist h3{margin:10px 0 2px;font-size:9.5px}
+  .car{padding:6px 0;font-size:12.5px;line-height:1.25}.car span{display:none}.car em{font-size:10.5px}
+  #gcard{margin:8px max(8px,env(safe-area-inset-right)) 8px 8px;padding:10px 12px;width:min(300px,calc(100% - 16px));border-radius:10px}
+  #gcard .h{font-size:17px;margin:0 0 4px}
+  .stat{grid-template-columns:70px minmax(0,1fr) 46px;margin:2px 0;font-size:10.5px}
+  .sw{margin:6px 0;gap:5px}.sw button,.sw input{width:22px;height:22px}
+  .gbtns{grid-template-columns:1fr 1fr 1fr;gap:6px}.gbtns .b{min-height:36px;font-size:10.5px;letter-spacing:0}#gBack{grid-column:auto!important}
+  #gcard>div:last-child{margin-top:6px!important;font-size:11px!important}
+  /* sozlamalar va savol oynalari ixcham, sig'masa aylantiriladi */
+  #settings .panel,.ovl .panel{max-height:94vh;overflow:auto;padding:14px 18px;gap:8px}
+  #settings .h,.ovl .h{font-size:19px!important}
+  .seg button{min-height:34px;font-size:11.5px}
+  .ovl .mi{padding:9px 0;font-size:15px}
+  #settings{place-items:center}
+  #settings .panel{width:min(560px,94vw);display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  #settings .panel>.h,#settings .panel>#qInfo,#settings .panel>.two{grid-column:1/-1}
+  #qInfo{font-size:11.5px;margin:-2px 0 0}
+}
+@media (pointer:coarse){#menu .foot{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- Planshet (YouTube) ---- */
+#tab{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,64vw);height:min(560px,82vh);display:flex;flex-direction:column;background:#0c0c0e;border:6px solid #1b1b1f;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 0 1px #333;overflow:hidden;font-family:Montserrat,system-ui,sans-serif;color:#fff}
+#tab.hide{display:none}
+.tabBar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#141418;border-bottom:1px solid #26262c}
+.tabBar button,.tabMiniBar button{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#26262c;color:#fff;font:700 18px/1 system-ui;cursor:pointer}
+.tabBar button:active,.tabMiniBar button:active{background:#3a3a42}
+.ytLogo{width:28px;height:20px;flex:none}
+#tabF{flex:1;min-width:0}
+#tabQ{width:100%;height:34px;border-radius:17px;border:1px solid #333;background:#000;color:#fff;padding:0 14px;font:500 13px Montserrat,system-ui;outline:none}
+#tabQ:focus{border-color:#888}
+.tabBody{position:relative;flex:1;min-height:0}
+#tabPlay{position:absolute;inset:0;display:flex;flex-direction:column;background:#000}
+#tabPlay.hide{display:none}
+#tabPlay.under{inset:auto;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
+#tabIf{flex:1;width:100%;border:0;background:#000}
+#tabNow{margin:0;padding:6px 12px;font:600 12px Montserrat;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabList{position:absolute;inset:0;overflow:auto;padding:10px 12px 16px;-webkit-overflow-scrolling:touch}
+#tabList.hide{display:none}
+.tabMsg{color:#aaa;font-size:13px;line-height:1.5;margin:6px 2px 12px}
+#tabList h4{margin:16px 2px 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#888}
+.ytg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.ytc{display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font-family:inherit}
+.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#222}
+.ytc b{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytc small{font-size:10.5px;color:#999}
+.ytq{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.ytq button{border:1px solid #333;background:#18181c;color:#ddd;border-radius:14px;padding:6px 11px;font:600 11.5px Montserrat;cursor:pointer}
+.tabMiniBar{display:none}
+#tab.mini{left:max(12px,env(safe-area-inset-left));top:auto;bottom:auto;transform:none;top:max(64px,calc(env(safe-area-inset-top) + 58px));width:224px;height:150px;border-width:3px;border-radius:12px}
+#tab.mini .tabBar,#tab.mini #tabNow{display:none}
+#tab.mini .tabMiniBar{display:flex;position:absolute;right:4px;top:4px;gap:4px;z-index:2}
+#tab.mini .tabMiniBar button{width:28px;height:28px;font-size:14px;background:rgba(0,0,0,.65)}
+@media (max-height:520px) and (orientation:landscape){
+  #tab:not(.mini){width:min(600px,58vw);height:calc(100vh - 20px);border-width:4px;border-radius:16px}
+  .ytg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  #tab.mini{width:176px;height:110px;top:max(56px,calc(env(safe-area-inset-top) + 50px))}
+}
+</style>
+<script>window.NT_STATIC = true;</script>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="load"><div>
+  <div class="h">Night Tashkent</div>
+  <div class="bar"><i id="loadBar"></i></div>
+  <p id="loadTxt">Yuklanmoqda…</p>
+</div></div>
+
+<div id="menu" class="hide">
+  <div class="col">
+    <div class="mL">
+    <h1 class="logo h">Night<br>Tashkent</h1>
+    <p class="tag">Tungi poytaxt ko'chalari</p>
+    <div class="row"><span class="money" id="mMoney">0 so'm</span><span class="pill" id="mNet"><span class="dot"></span><span>Offline</span></span></div>
+    <div class="row nick"><span>Nik: <b id="mNick">—</b></span><button class="lnk" id="bNick">O'zgartirish</button></div>
+    <label style="margin-top:6px">Personaj</label>
+    <div class="hero" id="heroSeg"></div>
+    </div><div class="mR">
+    <button class="mi main" id="bPlay">Erkin sayr <small>Shahar bo'ylab</small></button>
+    <button class="mi" id="bShashki">Traffic shashki <small id="mBest">Cheksiz yo'l</small></button>
+    <button class="mi" id="bTaxi">Taksi <small>Yo'lovchi tashish</small></button>
+    <button class="mi" id="bGarage">Garaj <small id="mCar">Matiz</small></button>
+    <button class="mi" id="bSet">Sozlamalar</button>
+    </div>
+    <div class="foot">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> haydash / yurish · <kbd>F</kbd> mashinadan tushish/minish · <kbd>E</kbd> binoga kirish · <kbd>Shift</kbd> yugurish · <kbd>Space</kbd> qo'l tormozi · <kbd>H</kbd> signal · <kbd>C</kbd> kamera · <kbd>M</kbd> xarita · <kbd>Y</kbd> YouTube · <kbd>G</kbd> garaj · <kbd>E</kbd> taksi · <kbd>T</kbd> chat · <kbd>R</kbd> qayta · <kbd>Esc</kbd> menyu<br>
+      Sichqoncha yoki barmoq bilan surib kamerani aylantiring, g'ildirakcha bilan yaqinlashtiring.
+    </div>
+  </div>
+</div>
+
+<div id="hud" class="hide">
+  <div class="tl txt"><div class="money" id="hMoney">0 so'm</div><div id="street">—</div><div id="dist"></div></div>
+  <div id="mission" class="panel hide"></div>
+  <div id="sk" class="txt hide"><div id="skScore">0</div><div id="skInfo">0.0 km</div><div id="skCombo"></div></div>
+  <div id="mapWrap"><canvas id="mini" width="380" height="380"></canvas><div><span class="pill" id="onl"><span class="dot"></span><span>Offline</span></span></div></div>
+  <div id="speedo" class="txt"><div id="spd">0</div><div class="u">km/soat · <span id="gear">N</span></div>
+    <div class="meter"><i id="hp" style="width:100%"></i></div><div class="u" id="hpT">Holati 100%</div><div id="carname"></div></div>
+  <div id="chat"><div id="chatLog"></div><input type="text" id="chatIn" class="hide" maxlength="120" placeholder="Xabar yozing va Enter bosing" autocomplete="off"></div>
+  <div id="hint" class="txt"><kbd>F</kbd> tushish/minish · <kbd>E</kbd> kirish · <kbd>C</kbd> kamera · <kbd>M</kbd> xarita · <kbd>Y</kbd> YouTube · <kbd>G</kbd> garaj · <kbd>Esc</kbd> menyu</div>
+  <div id="toast"></div>
+  <div id="prompt" class="hide"></div>
+  <div id="fps" class="hide"></div>
+</div>
+<div id="count" class="hide txt"></div>
+<div id="flash"></div>
+<!-- Mashina ichidagi planshet: YouTube -->
+<div id="tab" class="hide">
+  <div class="tabBar">
+    <button id="tabBack" class="hide" aria-label="Ro'yxatga qaytish">‹</button>
+    <svg class="ytLogo" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l7.8-4.5z" fill="#fff"/></svg>
+    <form id="tabF" autocomplete="off"><input id="tabQ" type="text" placeholder="Qidirish yoki YouTube havolasini qo'ying" enterkeyhint="search" spellcheck="false"></form>
+    <button id="tabNowBtn" class="hide" aria-label="Hozir o'ynayotgan">♪</button>
+    <button id="tabMin" aria-label="Kichraytirish">–</button><button id="tabX" aria-label="O'chirish">×</button>
+  </div>
+  <div class="tabBody">
+    <div id="tabPlay" class="hide"><iframe id="tabIf" src="about:blank" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><p id="tabNow"></p></div>
+    <div id="tabList"></div>
+  </div>
+  <div class="tabMiniBar"><button id="tabMiniOpen" aria-label="Kattalashtirish">⤢</button><button id="tabMiniX" aria-label="O'chirish">×</button></div>
+</div>
+<div id="big" class="hide"><canvas id="bigMap" width="1024" height="1024"></canvas></div>
+
+<div id="over" class="hide"><div class="panel">
+  <div class="h" id="oTitle">Avariya</div>
+  <p style="color:var(--mute);margin:6px 0 16px;font-size:13px" id="oSub"></p>
+  <div class="st"><span>Ochko</span><b id="oScore">0</b></div>
+  <div class="st"><span>Masofa</span><b id="oDist">0</b></div>
+  <div class="st"><span>Yaqin o'tishlar</span><b id="oNear">0</b></div>
+  <div class="st"><span>Eng yuqori tezlik</span><b id="oTop">0</b></div>
+  <div class="st"><span>Rekord</span><b id="oBest">0</b></div>
+  <div class="st"><span>Mukofot</span><b id="oPay">0</b></div>
+  <div class="bb"><button class="b w" id="oAgain">Yana</button><button class="b" id="oMenu">Menyu</button></div>
+</div></div>
+
+<div id="garage" class="hide">
+  <div id="glist"></div>
+  <div id="gcard" class="panel">
+    <div style="color:var(--mute);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.1em" id="gBrand"></div>
+    <div class="h" id="gName"></div>
+    <div class="stat"><span>Maks. tezlik</span><div class="meter"><i id="sV"></i></div><span id="tV"></span></div>
+    <div class="stat"><span>0–100</span><div class="meter"><i id="sA"></i></div><span id="tA"></span></div>
+    <div class="stat"><span>Boshqaruv</span><div class="meter"><i id="sG"></i></div><span id="tG"></span></div>
+    <div class="sw" id="gCols"></div>
+    <div class="gbtns">
+      <button class="b w" id="gBuy">Tanlash</button>
+      <button class="b" id="gFix">Ta'mirlash</button>
+      <button class="b" id="gBack" style="grid-column:1/-1">Chiqish</button>
+    </div>
+    <div style="margin-top:12px;color:var(--mute);font-size:12px">Hamyon: <b id="gMoney" style="color:#fff"></b></div>
+  </div>
+</div>
+
+<div id="prof" class="ovl hide"><div class="panel">
+  <div class="h" style="font-size:24px">Nik tanlang</div>
+  <p class="sub">Nikingiz takrorlanmas bo'ladi — o'yinda boshqa hech kimda bunday nik bo'lmaydi. Mashinalaringiz va pulingiz shu nikka saqlanadi.</p>
+  <input type="text" id="profIn" maxlength="16" placeholder="Masalan: TashkentDrift" autocomplete="off" spellcheck="false">
+  <div class="err" id="profErr"></div>
+  <button class="b w" id="profGo">Davom etish</button>
+  <button class="b" id="profCancel">Bekor qilish</button>
+</div></div>
+
+<div id="modeQ" class="ovl hide"><div class="panel">
+  <div class="h" style="font-size:24px" id="mqTitle">Qanday o'ynaysiz?</div>
+  <div id="mqPick">
+    <button class="mi main" id="qOff">Offline <small>Yolg'iz · shahar botlari bilan</small></button>
+    <button class="mi main" id="qOn">Onlayn <small id="qOnSub">Boshqa o'yinchilar bilan · botlarsiz</small></button>
+    <button class="mi" id="qBack">Orqaga</button>
+  </div>
+  <div id="mqSrv" class="hide">
+    <p class="sub">Serverni tanlang. Bir serverdagi o'yinchilar bir-birini ko'radi.</p>
+    <div id="srvList"></div>
+    <div class="err" id="srvErr"></div>
+    <button class="b" id="srvBack">Orqaga</button>
+  </div>
+</div></div>
+
+<div id="settings" class="hide"><div class="panel">
+  <div class="h" style="font-size:24px">Sozlamalar</div>
+  <label>Telefonda burilish</label>
+  <div class="seg" id="ctlSeg" style="grid-template-columns:1fr 1fr"><button data-c="wheel">Rul</button><button data-c="arrows">Strelka</button></div>
+  <label>Grafika</label>
+  <div class="seg" id="qSeg" style="grid-template-columns:repeat(4,1fr)"><button data-q="a">Avto</button><button data-q="0">Past</button><button data-q="1">O'rta</button><button data-q="2">Yuqori</button></div>
+  <p class="sub" id="qInfo"></p>
+  <div class="two">
+    <div><label>Kadr chegarasi</label>
+    <div class="seg" id="fpsSeg"><button data-f="30">30</button><button data-f="60">60</button><button data-f="0">Maks</button></div></div>
+    <div><label>FPS ko'rsatish</label>
+    <div class="seg" id="fpsShow" style="grid-template-columns:1fr 1fr"><button data-v="0">Yo'q</button><button data-v="1">Ha</button></div></div>
+  </div>
+  <label for="vol">Ovoz</label><input type="range" id="vol" min="0" max="1" step="0.05">
+  <div id="srvRow" class="hide" style="grid-column:1/-1"><label for="srvIn">Online server manzili</label><input id="srvIn" type="text" inputmode="url" spellcheck="false" placeholder="http://192.168.1.4:8081" style="width:100%;height:38px;margin-top:6px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;padding:0 12px;font:600 13px Montserrat,system-ui"><p class="sub" id="srvInfo" style="margin:6px 0 0"></p></div>
+  <button class="b" id="bReset">O'yinni boshidan</button>
+  <button class="b w" id="bSetClose">Yopish</button>
+</div></div>
+
+<div id="touch" class="hide">
+  <div class="c" id="tWheel"><svg viewBox="-100 -100 200 200" aria-label="Rul">
+    <defs><radialGradient id="rg" r="1"><stop offset=".72" stop-color="#3a3a3a"/><stop offset=".86" stop-color="#151515"/><stop offset="1" stop-color="#050505"/></radialGradient>
+      <linearGradient id="hg" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#3b3b3b"/><stop offset="1" stop-color="#121212"/></linearGradient></defs>
+    <g id="tWheelG">
+      <circle r="92" fill="none" stroke="url(#rg)" stroke-width="17"/>
+      <circle r="92" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="17" stroke-dasharray="2 7"/>
+      <path d="M-62,-10 Q-80,-9 -86,6 L-86,14 Q-60,10 -40,22 L-30,8 Z" fill="#181818"/>
+      <path d="M62,-10 Q80,-9 86,6 L86,14 Q60,10 40,22 L30,8 Z" fill="#181818"/>
+      <path d="M-14,30 L14,30 L10,86 L-10,86 Z" fill="#181818"/>
+      <rect x="-42" y="-30" width="84" height="66" rx="22" fill="url(#hg)" stroke="#000" stroke-width="2"/>
+      <text y="9" text-anchor="middle" font-family="Montserrat,Arial" font-weight="900" font-size="20" fill="#e9e9e9">NT</text>
+      <rect x="-5" y="-100" width="10" height="16" rx="2" fill="#e9e9e9"/>
+    </g></svg></div>
+  <button class="c r" id="tL">◀</button><button class="c r" id="tR">▶</button>
+  <button class="c pedal" id="tBrk" aria-label="Tormoz"><i></i><span>TORMOZ</span></button>
+  <button class="c pedal" id="tGas" aria-label="Gaz"><i></i><span>GAZ</span></button>
+  <button class="c r ic" id="tHand" aria-label="Qo'l tormozi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M10.2 15.8V8.2h2.6a2.2 2.2 0 0 1 0 4.4h-2.6"/><path d="M3.2 8.5a10 10 0 0 0 0 7M20.8 8.5a10 10 0 0 1 0 7"/></svg></button>
+  <div class="c" id="tJoy"><i></i></div>
+  <button class="c r" id="tAct">KIRISH</button>
+  <div id="tTop">
+    <button class="r ic" id="tCam" aria-label="Kamera"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="13" height="10" rx="2"/><path d="M15.5 10.5l6-3v9l-6-3"/></svg></button>
+    <button class="r ic" id="tSig" aria-label="Signal"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <button class="r ic" id="tTaxi" aria-label="Taksi"><svg viewBox="0 0 24 24"><path d="M4 17.5h16V13l-2.2-5H6.2L4 13z"/><circle cx="8" cy="17.5" r="1.7"/><circle cx="16" cy="17.5" r="1.7"/><path d="M10 8V5h4v3M4 13h16"/></svg></button>
+    <button class="r ic" id="tDoor" aria-label="Tushish"><svg viewBox="0 0 24 24"><path d="M13 4H5v16h8"/><path d="M10 12h11M18 9l3 3-3 3"/></svg></button>
+    <button class="r ic" id="tTv" aria-label="Planshet (YouTube)"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></button>
+    <button class="r ic" id="tMap" aria-label="Xarita"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.2 6 2.2 6-2.2v13.2l-6 2.2-6-2.2-6 2.2z"/><path d="M9 4.3v13.2M15 6.5v13.2"/></svg></button>
+    <button class="r ic" id="tSet" aria-label="Sozlamalar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+    <button class="r ic" id="tMenu" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  </div>
+</div>
+<div id="rotate" class="hide"><div><div class="ph"></div><b>Telefonni yotqizing</b><small>O'yin gorizontal ekranda o'ynaladi</small><button id="rotOk">Tik holatda davom etish</button></div></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
